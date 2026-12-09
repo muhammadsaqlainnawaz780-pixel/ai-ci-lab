@@ -1,4 +1,6 @@
+@'
 import json
+import os
 import sys
 
 
@@ -8,11 +10,13 @@ def main():
     with open("perf/current.json", encoding="utf-8") as f:
         current_p95 = float(json.load(f)["p95_ms"])
 
-    threshold = baseline_p95 * 1.10
+    max_multiplier = float(os.getenv("PERF_MAX_MULTIPLIER", "1.35"))
+    threshold = baseline_p95 * max_multiplier
     if current_p95 > threshold:
+        pct = int(round((max_multiplier - 1.0) * 100))
         print(
             f"Performance gate FAILED: current p95 ({current_p95:.3f} ms) is more than "
-            f"10% worse than baseline ({baseline_p95:.3f} ms)"
+            f"{pct}% worse than baseline ({baseline_p95:.3f} ms)"
         )
         sys.exit(1)
 

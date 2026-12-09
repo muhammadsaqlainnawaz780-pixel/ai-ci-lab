@@ -1,3 +1,4 @@
+@'
 import json
 import sys
 import time
@@ -8,6 +9,9 @@ SAMPLE = [f"{i},item{i},{i % 5 + 1},{i * 0.5 + 1}" for i in range(5000)]
 
 def main():
     out_path = sys.argv[1]
+    for _ in range(50):
+        parse_orders(SAMPLE)
+
     durations_ms = []
     for _ in range(200):
         start = time.perf_counter()

@@ -1,4 +1,4 @@
-name: AI-Enabled CI
+﻿name: AI-Enabled CI
 
 on:
   pull_request:
@@ -7,6 +7,9 @@ on:
 jobs:
   risk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     outputs:
       level: ${{ steps.risk.outputs.level }}
     steps:
@@ -34,6 +37,19 @@ jobs:
 
       - name: Add risk report to job summary
         run: cat risk_comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post risk report as PR comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync('risk_comment.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body
+            });
 
       - name: Detect flaky tests
         run: python ml/flaky.py
